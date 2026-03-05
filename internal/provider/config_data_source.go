@@ -20,7 +20,7 @@ func NewConfigDataSource() datasource.DataSource {
 }
 
 type configDataSource struct {
-	client *client.DatalineageClient
+	client *client.Client
 }
 
 type configDataSourceModel struct {
@@ -50,7 +50,7 @@ func (d *configDataSource) Configure(ctx context.Context, req datasource.Configu
 	if req.ProviderData == nil {
 		return
 	}
-	c, ok := req.ProviderData.(*client.DatalineageClient)
+	c, ok := req.ProviderData.(*client.Client)
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected Data Source Configure Type",
@@ -123,7 +123,7 @@ func (d *configDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	config, err := d.client.Get(ctx, state.Name.ValueString())
+	config, err := d.client.GetConfig(state.Name.ValueString())
 
 	if err != nil {
 		resp.Diagnostics.AddError("Error reading datalineage Config", err.Error())

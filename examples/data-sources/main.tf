@@ -7,11 +7,12 @@ terraform {
 }
 
 provider "datalineage" {
-  host = "https://datalineage.googleapis.com"
+  host = "https://datalineage.googleapis.com/v1"
+  token = "abc123"
 }
 
 data "datalineage_config" "project" {
-  name = "projects/my-project/locations/global/config"
+  name = "projects/gcp-open-lineage-testing/locations/global/config"
 }
 
 output "project_config" {

@@ -7,11 +7,10 @@ terraform {
 }
 
 provider "datalineage" {
-  host = "https://datalineage.googleapis.com"
 }
 
 resource "datalineage_config" "project" {
-  name = "projects/my-project/locations/global/config"
+  name = "projects/gcp-open-lineage-testing/locations/global/config"
   ingestion = {
     rules = [{
       integration_selector = { integration = "DATAPROC" }

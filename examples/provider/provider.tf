@@ -7,5 +7,4 @@ terraform {
 }
 
 provider "datalineage" {
-  host = "https://datalineage.googleapis.com"
 }

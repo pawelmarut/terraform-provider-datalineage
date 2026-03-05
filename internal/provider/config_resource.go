@@ -20,7 +20,7 @@ func NewConfigResource() resource.Resource {
 }
 
 type configResource struct {
-	client *client.DatalineageClient
+	client *client.Client
 }
 
 type configResourceModel struct {
@@ -33,7 +33,7 @@ func (r *configResource) Configure(_ context.Context, req resource.ConfigureRequ
 	if req.ProviderData == nil {
 		return
 	}
-	c, ok := req.ProviderData.(*client.DatalineageClient)
+	c, ok := req.ProviderData.(*client.Client)
 
 	if !ok {
 		resp.Diagnostics.AddError(
@@ -126,7 +126,7 @@ func (r *configResource) Create(ctx context.Context, req resource.CreateRequest,
 		}
 		config.Ingestion.Rules = rules
 	}
-	created, err := r.client.Create(ctx, config)
+	created, err := r.client.CreateConfig(*config)
 
 	if err != nil {
 		resp.Diagnostics.AddError(
@@ -148,7 +148,7 @@ func (r *configResource) Read(ctx context.Context, req resource.ReadRequest, res
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	config, err := r.client.Get(ctx, state.Name.ValueString())
+	config, err := r.client.GetConfig(state.Name.ValueString())
 
 	if err != nil {
 		resp.Diagnostics.AddError(

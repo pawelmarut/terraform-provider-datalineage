@@ -5,14 +5,16 @@ import (
 	"fmt"
 	"terraform-provider-datalineage/internal/client"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 var (
-	_ resource.Resource              = &configResource{}
-	_ resource.ResourceWithConfigure = &configResource{}
+	_ resource.Resource                = &configResource{}
+	_ resource.ResourceWithConfigure   = &configResource{}
+	_ resource.ResourceWithImportState = &configResource{}
 )
 
 func NewConfigResource() resource.Resource {
@@ -107,6 +109,7 @@ func (r *configResource) Create(ctx context.Context, req resource.CreateRequest,
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
 	config := &client.Config{
 		Name:      plan.Name.ValueString(),
 		Ingestion: &client.Ingestion{},
@@ -182,7 +185,64 @@ func (r *configResource) Read(ctx context.Context, req resource.ReadRequest, res
 }
 
 func (r *configResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	var plan configResourceModel
+
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	config := &client.Config{
+		Name:      plan.Name.ValueString(),
+		Ingestion: &client.Ingestion{},
+	}
+	if len(plan.Ingestion.Rules) != 0 {
+		var rules []*client.Rule
+
+		for _, rule := range plan.Ingestion.Rules {
+			rules = append(rules, &client.Rule{
+				IntegrationSelector: &client.IntegrationSelector{
+					Integration: rule.IntegrationSelector.Integration.ValueString(),
+				},
+				LineageEnablement: &client.LineageEnablement{
+					Enabled: rule.LineageEnablement.Enabled.ValueBool(),
+				},
+			})
+		}
+		config.Ingestion.Rules = rules
+	}
+	updated, err := r.client.UpdateConfig(config.Name, *config)
+
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Error updating config",
+			"Could not update config, unexpected error: "+err.Error(),
+		)
+		return
+	}
+	plan.Etag = types.StringValue(updated.Etag)
+
+	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
 func (r *configResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	var state configResourceModel
+
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	err := r.client.DeleteConfig(state.Name.ValueString(), state.Etag.ValueString())
+
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Error Deleting datalineage config",
+			"Could not delete datalineage config, unexpected error: "+err.Error(),
+		)
+		return
+	}
+}
+
+func (r *configResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }

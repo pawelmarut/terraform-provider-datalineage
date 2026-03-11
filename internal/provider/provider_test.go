@@ -11,8 +11,7 @@ import (
 const (
 	providerConfig = `
 		provider "datalineage" {
-		  host     	= "https://datalineage.googleapis.com/v1"
-		  token 	= "xyz"
+		  access_token 	= "xyz"
 		}
 	`
 )

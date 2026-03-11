@@ -9,7 +9,6 @@ import (
 	"terraform-provider-datalineage/internal/client"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -34,8 +33,8 @@ type datalineageProvider struct {
 }
 
 type datalineageProviderModel struct {
-	Host  types.String `tfsdk:"host"`
-	Token types.String `tfsdk:"token"`
+	Credentials types.String `tfsdk:"credentials"`
+	AccessToken types.String `tfsdk:"access_token"`
 }
 
 func (p *datalineageProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -46,12 +45,12 @@ func (p *datalineageProvider) Metadata(_ context.Context, _ provider.MetadataReq
 func (p *datalineageProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"host": schema.StringAttribute{
-				Description: "URI for Datalineage API. May also be provided via DATALINEAGE_HOST environment variable.",
+			"credentials": schema.StringAttribute{
+				Description: "The path to a service account key file in JSON format. Your service account key file is used to complete a two-legged OAuth 2.0 flow to obtain access tokens to authenticate with the GCP API. May also be provided via DATALINEAGE_CREDENTIALS environment variable.",
 				Optional:    true,
 			},
-			"token": schema.StringAttribute{
-				Description: "Access token for Datalineage API. May also be provided via DATALINEAGE_TOKEN environment variable.",
+			"access_token": schema.StringAttribute{
+				Description: "A temporary OAuth 2.0 access token obtained from the Google Authorization server, i.e. the Authorization: Bearer token used to authenticate HTTP requests to GCP APIs. This is an alternative to credentials. May also be provided via DATALINEAGE_ACCESS_TOKEN environment variable.",
 				Optional:    true,
 			},
 		},
@@ -68,42 +67,32 @@ func (p *datalineageProvider) Configure(ctx context.Context, req provider.Config
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	host := os.Getenv("DATALINEAGE_HOST")
-	token := os.Getenv("DATALINEAGE_TOKEN")
+	credentials := os.Getenv("DATALINEAGE_CREDENTIALS")
+	accessToken := os.Getenv("DATALINEAGE_ACCESS_TOKEN")
 
-	if !config.Host.IsNull() {
-		host = config.Host.ValueString()
+	if !config.Credentials.IsNull() {
+		credentials = config.Credentials.ValueString()
 	}
-	if !config.Token.IsNull() {
-		token = config.Token.ValueString()
+	if !config.AccessToken.IsNull() {
+		accessToken = config.AccessToken.ValueString()
 	}
 
-	if host == "" {
-		resp.Diagnostics.AddAttributeError(
-			path.Root("host"),
-			"Missing Datalineage API Host",
-			"The provider cannot create the Datalineage API client as there is a missing or empty value for the Datalineage API host. "+
-				"Set the host value in the configuration or use the DATALINEAGE_HOST environment variable. "+
-				"If either is already set, ensure the value is not empty.",
-		)
-	}
-	if token == "" {
-		resp.Diagnostics.AddAttributeError(
-			path.Root("token"),
-			"Missing Datalineage API Token",
-			"The provider cannot create the Datalineage API client as there is a missing or empty value for the Datalineage API token. "+
-				"Set the token value in the configuration or use the DATALINEAGE_HOST environment variable. "+
-				"If either is already set, ensure the value is not empty.",
+	if credentials == "" && accessToken == "" {
+		resp.Diagnostics.AddError(
+			"Missing Datalineage API authentication",
+			"The provider requires either `credentials` or `access_token` to be set. "+
+				"Set one in the provider configuration, or use `DATALINEAGE_CREDENTIALS` or `DATALINEAGE_ACCESS_TOKEN`. "+
+				"If one is already set, ensure it is not empty.",
 		)
 	}
 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	ctx = tflog.SetField(ctx, "datalineage_host", host)
+	ctx = tflog.SetField(ctx, "datalineage_credentials", credentials)
 	tflog.Info(ctx, "Creating Datalineage client")
 
-	c, err := client.NewClient(&host, &token)
+	c, err := client.NewClient(&credentials, &accessToken)
 
 	if err != nil {
 		resp.Diagnostics.AddError(

@@ -56,12 +56,12 @@ func (r *configResource) Metadata(_ context.Context, req resource.MetadataReques
 
 func (r *configResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Fetches a Datalineage Config by name.",
+		Description: "A datalineage config for a given resource.",
 
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				Required:    true,
-				Description: "Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config folders/{folder_id}/locations/global/config projects/{projectId}/locations/global/config projects/{project_number}/locations/global/config",
+				Description: "Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config, folders/{folder_id}/locations/global/config, projects/{projectId}/locations/global/config, projects/{project_number}/locations/global/config",
 			},
 			"etag": schema.StringAttribute{
 				Computed:    true,

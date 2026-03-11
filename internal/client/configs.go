@@ -87,6 +87,9 @@ func (c *Client) DeleteConfig(name string, etag string) error {
 	}
 	rb, err := json.Marshal(config)
 
+	if err != nil {
+		return err
+	}
 	req, err := http.NewRequest("PATCH", fmt.Sprintf("%s/%s", c.HostURL, name), strings.NewReader(string(rb)))
 
 	if err != nil {

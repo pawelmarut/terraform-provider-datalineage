@@ -70,12 +70,12 @@ func (d *configDataSource) Metadata(_ context.Context, req datasource.MetadataRe
 
 func (d *configDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Fetches a Datalineage Config by name.",
+		Description: "A datalineage config for a given resource.",
 
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				Required:    true,
-				Description: "Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config folders/{folder_id}/locations/global/config projects/{projectId}/locations/global/config projects/{project_number}/locations/global/config",
+				Description: "Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config, folders/{folder_id}/locations/global/config, projects/{projectId}/locations/global/config, projects/{project_number}/locations/global/config",
 			},
 			"etag": schema.StringAttribute{
 				Computed:    true,

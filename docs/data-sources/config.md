@@ -3,12 +3,12 @@
 page_title: "datalineage_config Data Source - datalineage"
 subcategory: ""
 description: |-
-  Fetches a Datalineage Config by name.
+  A datalineage config for a given resource.
 ---
 
 # datalineage_config (Data Source)
 
-Fetches a Datalineage Config by name.
+A datalineage config for a given resource.
 
 
 
@@ -17,7 +17,7 @@ Fetches a Datalineage Config by name.
 
 ### Required
 
-- `name` (String) Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config folders/{folder_id}/locations/global/config projects/{projectId}/locations/global/config projects/{project_number}/locations/global/config
+- `name` (String) Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config, folders/{folder_id}/locations/global/config, projects/{projectId}/locations/global/config, projects/{project_number}/locations/global/config
 
 ### Read-Only
 

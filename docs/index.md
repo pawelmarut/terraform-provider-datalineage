@@ -21,8 +21,7 @@ terraform {
 }
 
 provider "datalineage" {
-  host  = "https://datalineage.googleapis.com/v1"
-  token = "xyz"
+  access_token = "xyz"
 }
 ```
 
@@ -31,5 +30,5 @@ provider "datalineage" {
 
 ### Optional
 
-- `host` (String) URI for Datalineage API. May also be provided via DATALINEAGE_HOST environment variable.
-- `token` (String) Access token for Datalineage API. May also be provided via DATALINEAGE_TOKEN environment variable.
+- `access_token` (String) A temporary OAuth 2.0 access token obtained from the Google Authorization server, i.e. the Authorization: Bearer token used to authenticate HTTP requests to GCP APIs. This is an alternative to credentials. May also be provided via DATALINEAGE_ACCESS_TOKEN environment variable.
+- `credentials` (String) The path to a service account key file in JSON format. Your service account key file is used to complete a two-legged OAuth 2.0 flow to obtain access tokens to authenticate with the GCP API. May also be provided via DATALINEAGE_CREDENTIALS environment variable.

@@ -7,7 +7,7 @@ terraform {
 }
 
 provider "datalineage" {
-  host = "https://datalineage.googleapis.com/v1"
+  host  = "https://datalineage.googleapis.com/v1"
   token = "xyz"
 }
 
@@ -17,5 +17,5 @@ data "datalineage_config" "project" {
 
 output "project_config" {
   description = "Data lineage configuration for the project"
-  value = data.datalineage_config.project
+  value       = data.datalineage_config.project
 }

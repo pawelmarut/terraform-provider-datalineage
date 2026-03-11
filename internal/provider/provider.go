@@ -1,3 +1,6 @@
+// Copyright (c) HashiCorp, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
 package provider
 
 import (
@@ -44,10 +47,12 @@ func (p *datalineageProvider) Schema(_ context.Context, _ provider.SchemaRequest
 	resp.Schema = schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"host": schema.StringAttribute{
-				Optional: true,
+				Description: "URI for Datalineage API. May also be provided via DATALINEAGE_HOST environment variable.",
+				Optional:    true,
 			},
 			"token": schema.StringAttribute{
-				Optional: true,
+				Description: "Access token for Datalineage API. May also be provided via DATALINEAGE_TOKEN environment variable.",
+				Optional:    true,
 			},
 		},
 	}

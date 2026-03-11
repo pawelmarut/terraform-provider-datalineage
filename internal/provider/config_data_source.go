@@ -1,3 +1,6 @@
+// Copyright (c) HashiCorp, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
 package provider
 
 import (
@@ -72,38 +75,38 @@ func (d *configDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				Required:    true,
-				Description: "The resource name of the config to retrieve.",
+				Description: "Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config folders/{folder_id}/locations/global/config projects/{projectId}/locations/global/config projects/{project_number}/locations/global/config",
 			},
 			"etag": schema.StringAttribute{
 				Computed:    true,
-				Description: "Server-generated ETag of the config.",
+				Description: "Etag is used for optimistic concurrency control as a way to help prevent simultaneous updates of a config from overwriting each other. It is required that systems make use of the etag in the read-modify-write cycle to perform config updates in order to avoid race conditions: An etag is returned in the response to config.get, and systems are expected to put that etag in the request to config.patch to ensure that their change will be applied to the same version of the config. If an etag is not provided in the call to config.patch, then the existing config, if any, will be overwritten",
 			},
 			"ingestion": schema.SingleNestedAttribute{
 				Computed:    true,
-				Description: "Ingestion configuration.",
+				Description: " Ingestion rule for Data Lineage ingestion. Defines how Lineage should be ingested for a given resource.",
 				Attributes: map[string]schema.Attribute{
 					"rules": schema.ListNestedAttribute{
 						Computed:    true,
-						Description: "List of ingestion rules.",
+						Description: "Ingestion rules for Data Lineage ingestion.",
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"integration_selector": schema.SingleNestedAttribute{
 									Computed:    true,
-									Description: "Selects which integration the rule applies to.",
+									Description: "Integration selector of the rule. The rule is only applied to the Integration selected by the selector.",
 									Attributes: map[string]schema.Attribute{
 										"integration": schema.StringAttribute{
 											Computed:    true,
-											Description: "Name of the integration.",
+											Description: " Integration to which the rule applies. This field can be used to specify the integration against which the ingestion rule should be applied.",
 										},
 									},
 								},
 								"lineage_enablement": schema.SingleNestedAttribute{
 									Computed:    true,
-									Description: "Lineage enablement settings for the rule.",
+									Description: "Lineage enablement configuration. Defines configurations for the ingestion of lineage for the resource and its children. If unspecified, the ingestion will be enabled only if it was configured in the resource's parent",
 									Attributes: map[string]schema.Attribute{
 										"enabled": schema.BoolAttribute{
 											Computed:    true,
-											Description: "Whether lineage is enabled.",
+											Description: "Whether lineage is enabled. If true, ingestion of lineage should be enabled. If false, it should be disabled. If unspecified, the system default value is used.",
 										},
 									},
 								},

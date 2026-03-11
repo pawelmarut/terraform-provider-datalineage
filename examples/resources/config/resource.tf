@@ -7,7 +7,7 @@ terraform {
 }
 
 provider "datalineage" {
-  host = "https://datalineage.googleapis.com/v1"
+  host  = "https://datalineage.googleapis.com/v1"
   token = "xyz"
 }
 
@@ -16,12 +16,12 @@ resource "datalineage_config" "project" {
   ingestion = {
     rules = [{
       integration_selector = { integration = "DATAPROC" }
-      lineage_enablement = { enabled = true }
+      lineage_enablement   = { enabled = true }
     }]
   }
 }
 
 output "project_config" {
   description = "Data lineage configuration for the project"
-  value = datalineage_config.project
+  value       = datalineage_config.project
 }

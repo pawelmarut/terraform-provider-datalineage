@@ -79,7 +79,7 @@ func (p *datalineageProvider) Configure(ctx context.Context, req provider.Config
 
 	if credentials == "" && accessToken == "" {
 		resp.Diagnostics.AddError(
-			"Missing Datalineage API authentication",
+			"Missing Datalineage authentication",
 			"The provider requires either `credentials` or `access_token` to be set. "+
 				"Set one in the provider configuration, or use `DATALINEAGE_CREDENTIALS` or `DATALINEAGE_ACCESS_TOKEN`. "+
 				"If one is already set, ensure it is not empty.",

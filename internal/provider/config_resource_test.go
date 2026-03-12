@@ -16,18 +16,17 @@ func TestAccConfigResource(t *testing.T) {
 			{
 				// Create and Read testing
 				Config: providerConfig + `
-				resource "datalineage_config" "test" {
-				  	name = "projects/484892851355/locations/global/config"
-				  	ingestion = {
-						rules = [{
-					  		integration_selector = { integration = "DATAPROC" }
-					  		lineage_enablement = { enabled = true }
-						}]
-				  	}
-				}`,
+					resource "datalineage_config" "test" {
+						name = "projects/484892851355/locations/global/config"
+						ingestion = {
+							rules = [{
+								integration_selector = { integration = "DATAPROC" }
+								lineage_enablement = { enabled = true }
+							}]
+						}
+					}`,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("datalineage_config.test", "name", "projects/484892851355/locations/global/config"),
-					resource.TestCheckResourceAttr("datalineage_config.test", "etag", "vGuSpWLG/tzDCSZB1O5+TA=="),
 					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.integration_selector.integration", "DATAPROC"),
 					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.lineage_enablement.enabled", "true"),
 
@@ -36,21 +35,28 @@ func TestAccConfigResource(t *testing.T) {
 			},
 			// ImportState testing
 			{
-				ResourceName:      "datalineage_config.test",
-				ImportState:       true,
-				ImportStateVerify: true,
+				ResourceName:                         "datalineage_config.test",
+				ImportState:                          true,
+				ImportStateId:                        "projects/484892851355/locations/global/config",
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "name",
 			},
-
+			// Update and Read testing
 			{
 				Config: providerConfig + `
 					resource "datalineage_config" "test" {
-					  name = "projects/484892851355/locations/global/config"
+						name = "projects/484892851355/locations/global/config"
+					  	ingestion = {
+							rules = [{
+					  			integration_selector = { integration = "DATAPROC" }
+					  			lineage_enablement = { enabled = false }
+							}]
+				  		}
 					}`,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("datalineage_config.test", "name", "projects/484892851355/locations/global/config"),
-					resource.TestCheckResourceAttr("datalineage_config.test", "etag", "vGuSpWLG/tzDCSZB1O5+TA=="),
 					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.integration_selector.integration", "DATAPROC"),
-					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.lineage_enablement.enabled", "true"),
+					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.lineage_enablement.enabled", "false"),
 
 					resource.TestCheckResourceAttrSet("datalineage_config.test", "etag"),
 				),

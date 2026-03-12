@@ -11,9 +11,7 @@ import (
 const (
 	providerConfig = `
 		provider "datalineage" {
-		  access_token 	= "xyz"
-		}
-	`
+		}`
 )
 
 var (

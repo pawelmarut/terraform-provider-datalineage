@@ -18,7 +18,7 @@ A datalineage config for a given resource.
 ### Required
 
 - `ingestion` (Attributes) Ingestion rule for Data Lineage ingestion. Defines how Lineage should be ingested for a given resource. (see [below for nested schema](#nestedatt--ingestion))
-- `name` (String) Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config, folders/{folder_id}/locations/global/config, projects/{projectId}/locations/global/config, projects/{project_number}/locations/global/config
+- `name` (String) Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config, folders/{folder_id}/locations/global/config, projects/{projectId}/locations/global/config
 
 ### Read-Only
 

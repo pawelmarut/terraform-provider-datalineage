@@ -43,7 +43,7 @@ func (r *configResource) Configure(_ context.Context, req resource.ConfigureRequ
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected Resource Configure Type",
-			fmt.Sprintf("Expected *client.DatalineageClient, got: %T. Please report this issue to the provider developers.", req.ProviderData),
+			fmt.Sprintf("Expected *client.Client, got: %T. Please report this issue to the provider developers.", req.ProviderData),
 		)
 		return
 	}
@@ -183,6 +183,8 @@ func (r *configResource) Read(ctx context.Context, req resource.ReadRequest, res
 			rules = append(rules, rm)
 		}
 		state.Ingestion = &ingestionModel{Rules: rules}
+	} else {
+		state.Ingestion = nil
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }

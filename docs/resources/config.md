@@ -18,11 +18,19 @@ A datalineage config for a given resource.
 ### Required
 
 - `ingestion` (Attributes) Ingestion rule for Data Lineage ingestion. Defines how Lineage should be ingested for a given resource. (see [below for nested schema](#nestedatt--ingestion))
-- `name` (String) Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config, folders/{folder_id}/locations/global/config, projects/{projectId}/locations/global/config
+
+### Optional
+
+- `folder` (String) Folder Id where a folder can contain projects or other folders
+- `organization` (String) Organization Id tied to a Google Cloud Identity or Google Workspace account.
+- `project` (String) Project Id
+
+~> Exactly one of `organization`, `folder`, or `project` must be set.
 
 ### Read-Only
 
 - `etag` (String) Etag is used for optimistic concurrency control as a way to help prevent simultaneous updates of a config from overwriting each other. It is required that systems make use of the etag in the read-modify-write cycle to perform config updates in order to avoid race conditions: An etag is returned in the response to config.get, and systems are expected to put that etag in the request to config.patch to ensure that their change will be applied to the same version of the config. If an etag is not provided in the call to config.patch, then the existing config, if any, will be overwritten
+- `name` (String) Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config, folders/{folder_id}/locations/global/config, projects/{projectId}/locations/global/config
 
 <a id="nestedatt--ingestion"></a>
 ### Nested Schema for `ingestion`

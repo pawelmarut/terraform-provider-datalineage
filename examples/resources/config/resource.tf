@@ -11,7 +11,7 @@ provider "datalineage" {
 }
 
 resource "datalineage_config" "project" {
-  name = "projects/484892851355/locations/global/config"
+  project = "484892851355"
   ingestion = {
     rules = [{
       integration_selector = { integration = "DATAPROC" }

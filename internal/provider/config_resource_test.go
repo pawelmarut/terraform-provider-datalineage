@@ -17,7 +17,7 @@ func TestAccConfigResource(t *testing.T) {
 				// Create and Read testing
 				Config: providerConfig + `
 					resource "datalineage_config" "test" {
-						name = "projects/484892851355/locations/global/config"
+						project = "484892851355"
 						ingestion = {
 							rules = [{
 								integration_selector = { integration = "DATAPROC" }
@@ -26,6 +26,7 @@ func TestAccConfigResource(t *testing.T) {
 						}
 					}`,
 				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("datalineage_config.test", "project", "484892851355"),
 					resource.TestCheckResourceAttr("datalineage_config.test", "name", "projects/484892851355/locations/global/config"),
 					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.integration_selector.integration", "DATAPROC"),
 					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.lineage_enablement.enabled", "true"),
@@ -45,7 +46,7 @@ func TestAccConfigResource(t *testing.T) {
 			{
 				Config: providerConfig + `
 					resource "datalineage_config" "test" {
-						name = "projects/484892851355/locations/global/config"
+						project = "484892851355"
 					  	ingestion = {
 							rules = [{
 					  			integration_selector = { integration = "DATAPROC" }
@@ -54,6 +55,7 @@ func TestAccConfigResource(t *testing.T) {
 				  		}
 					}`,
 				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("datalineage_config.test", "project", "484892851355"),
 					resource.TestCheckResourceAttr("datalineage_config.test", "name", "projects/484892851355/locations/global/config"),
 					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.integration_selector.integration", "DATAPROC"),
 					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.lineage_enablement.enabled", "false"),

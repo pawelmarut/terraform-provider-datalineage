@@ -16,26 +16,18 @@ func TestAccConfigDataSource(t *testing.T) {
 			{
 				Config: providerConfig + `
 					resource "datalineage_config" "test" {
-						name = "projects/484892851355/locations/global/config"
+						project = "484892851355"
 						ingestion = {
 							rules = [{
 								integration_selector = { integration = "DATAPROC" }
 								lineage_enablement = { enabled = true }
 							}]
 						}
-					}`,
-				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("datalineage_config.test", "name", "projects/484892851355/locations/global/config"),
-					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.integration_selector.integration", "DATAPROC"),
-					resource.TestCheckResourceAttr("datalineage_config.test", "ingestion.rules.0.lineage_enablement.enabled", "true"),
+					}
 
-					resource.TestCheckResourceAttrSet("datalineage_config.test", "etag"),
-				),
-			},
-			{
-				Config: providerConfig + `
 					data "datalineage_config" "test" { 
-						name = "projects/484892851355/locations/global/config" 
+						project = "484892851355"
+						depends_on = [datalineage_config.test]
 					}`,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("data.datalineage_config.test", "name", "projects/484892851355/locations/global/config"),

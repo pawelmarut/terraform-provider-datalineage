@@ -8,14 +8,17 @@ import (
 	"fmt"
 	"terraform-provider-datalineage/internal/client"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 var (
-	_ datasource.DataSource              = &configDataSource{}
-	_ datasource.DataSourceWithConfigure = &configDataSource{}
+	_ datasource.DataSource                     = &configDataSource{}
+	_ datasource.DataSourceWithConfigure        = &configDataSource{}
+	_ datasource.DataSourceWithConfigValidators = &configDataSource{}
 )
 
 func NewConfigDataSource() datasource.DataSource {
@@ -27,9 +30,12 @@ type configDataSource struct {
 }
 
 type configDataSourceModel struct {
-	Name      types.String    `tfsdk:"name"`
-	Etag      types.String    `tfsdk:"etag"`
-	Ingestion *ingestionModel `tfsdk:"ingestion"`
+	Organization types.String    `tfsdk:"organization"`
+	Folder       types.String    `tfsdk:"folder"`
+	Project      types.String    `tfsdk:"project"`
+	Name         types.String    `tfsdk:"name"`
+	Etag         types.String    `tfsdk:"etag"`
+	Ingestion    *ingestionModel `tfsdk:"ingestion"`
 }
 
 type ingestionModel struct {
@@ -64,6 +70,16 @@ func (d *configDataSource) Configure(ctx context.Context, req datasource.Configu
 	d.client = c
 }
 
+func (d *configDataSource) ConfigValidators(_ context.Context) []datasource.ConfigValidator {
+	return []datasource.ConfigValidator{
+		datasourcevalidator.ExactlyOneOf(
+			path.MatchRoot("organization"),
+			path.MatchRoot("folder"),
+			path.MatchRoot("project"),
+		),
+	}
+}
+
 func (d *configDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_config"
 }
@@ -73,8 +89,20 @@ func (d *configDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 		Description: "A datalineage config for a given resource.",
 
 		Attributes: map[string]schema.Attribute{
+			"organization": schema.StringAttribute{
+				Optional:    true,
+				Description: "Organization Id tied to a Google Cloud Identity or Google Workspace account.",
+			},
+			"folder": schema.StringAttribute{
+				Optional:    true,
+				Description: "Folder Id where a folder can contain projects or other folders",
+			},
+			"project": schema.StringAttribute{
+				Optional:    true,
+				Description: "Project Id",
+			},
 			"name": schema.StringAttribute{
-				Required:    true,
+				Computed:    true,
 				Description: "Identifier. The resource name of the config. Format: organizations/{organization_id}/locations/global/config, folders/{folder_id}/locations/global/config, projects/{projectId}/locations/global/config",
 			},
 			"etag": schema.StringAttribute{
@@ -126,13 +154,28 @@ func (d *configDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	config, err := d.client.GetConfig(state.Name.ValueString())
+	name, err := mapDataSourceResourceIdToName(state)
+
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid data source definition", err.Error())
+		return
+	}
+	config, err := d.client.GetConfig(name)
 
 	if err != nil {
 		resp.Diagnostics.AddError("Error reading datalineage Config", err.Error())
 		return
 	}
+
+	if config.Ingestion == nil || len(config.Ingestion.Rules) == 0 {
+		resp.Diagnostics.AddError(
+			"Config not found",
+			fmt.Sprintf("No Data Lineage config exists for %q.", name),
+		)
+		return
+	}
 	state.Etag = types.StringValue(config.Etag)
+	state.Name = types.StringValue(config.Name)
 
 	if config.Ingestion != nil {
 		rules := make([]ruleModel, 0, len(config.Ingestion.Rules))
@@ -154,4 +197,17 @@ func (d *configDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 		state.Ingestion = &ingestionModel{Rules: rules}
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}
+
+func mapDataSourceResourceIdToName(plan configDataSourceModel) (string, error) {
+	if !plan.Organization.IsNull() && !plan.Organization.IsUnknown() {
+		return fmt.Sprintf("organizations/%s/locations/global/config", plan.Organization.ValueString()), nil
+	}
+	if !plan.Folder.IsNull() && !plan.Folder.IsUnknown() {
+		return fmt.Sprintf("folders/%s/locations/global/config", plan.Folder.ValueString()), nil
+	}
+	if !plan.Project.IsNull() && !plan.Project.IsUnknown() {
+		return fmt.Sprintf("projects/%s/locations/global/config", plan.Project.ValueString()), nil
+	}
+	return "", fmt.Errorf("one of organization, folder, or project must be provided")
 }

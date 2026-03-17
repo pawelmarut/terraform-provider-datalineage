@@ -11,7 +11,7 @@ provider "datalineage" {
 }
 
 data "datalineage_config" "project" {
-  name = "projects/484892851355/locations/global/config"
+  project = "484892851355"
 }
 
 output "project_config" {

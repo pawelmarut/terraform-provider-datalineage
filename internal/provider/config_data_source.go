@@ -91,15 +91,15 @@ func (d *configDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 		Attributes: map[string]schema.Attribute{
 			"organization": schema.StringAttribute{
 				Optional:    true,
-				Description: "Organization Id tied to a Google Cloud Identity or Google Workspace account.",
+				Description: "Organization Id tied to a Google Cloud Identity or Google Workspace account. Exactly one of organization, folder, or project must be set.",
 			},
 			"folder": schema.StringAttribute{
 				Optional:    true,
-				Description: "Folder Id where a folder can contain projects or other folders",
+				Description: "Folder Id where a folder can contain projects or other folders. Exactly one of organization, folder, or project must be set.",
 			},
 			"project": schema.StringAttribute{
 				Optional:    true,
-				Description: "Project Id",
+				Description: "Project Id. Exactly one of organization, folder, or project must be set.",
 			},
 			"name": schema.StringAttribute{
 				Computed:    true,

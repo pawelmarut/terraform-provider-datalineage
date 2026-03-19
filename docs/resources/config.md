@@ -21,11 +21,9 @@ A datalineage config for a given resource.
 
 ### Optional
 
-- `folder` (String) Folder Id where a folder can contain projects or other folders
-- `organization` (String) Organization Id tied to a Google Cloud Identity or Google Workspace account.
-- `project` (String) Project Id
-
-~> Exactly one of `organization`, `folder`, or `project` must be set.
+- `folder` (String) Folder Id where a folder can contain projects or other folders. Exactly one of organization, folder, or project must be set.
+- `organization` (String) Organization Id tied to a Google Cloud Identity or Google Workspace account. Exactly one of organization, folder, or project must be set.
+- `project` (String) Project Id. Exactly one of organization, folder, or project must be set.
 
 ### Read-Only
 

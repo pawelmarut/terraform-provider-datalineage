@@ -1,64 +1,164 @@
-# Terraform Provider Scaffolding (Terraform Plugin Framework)
+# Terraform Provider Datalineage
 
-_This template repository is built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework). The template repository built on the [Terraform Plugin SDK](https://github.com/hashicorp/terraform-plugin-sdk) can be found at [terraform-provider-scaffolding](https://github.com/hashicorp/terraform-provider-scaffolding). See [Which SDK Should I Use?](https://developer.hashicorp.com/terraform/plugin/framework-benefits) in the Terraform documentation for additional information._
+Terraform provider for Google Cloud Data Lineage config management.
 
-This repository is a *template* for a [Terraform](https://www.terraform.io) provider. It is intended as a starting point for creating Terraform providers, containing:
+## Current implementation
 
-- A resource and a data source (`internal/provider/`),
-- Examples (`examples/`) and generated documentation (`docs/`),
-- Miscellaneous meta files.
+- Provider: `datalineage`
+- Resource: `datalineage_config`
+- Data source: `datalineage_config`
+- Scope selection: exactly one of `organization`, `folder`, or `project`
+- Ingestion fields: `ingestion.rules[*].integration_selector.integration` and `ingestion.rules[*].lineage_enablement.enabled`
 
-These files contain boilerplate code that you will need to edit to create your own Terraform provider. Tutorials for creating Terraform providers can be found on the [HashiCorp Developer](https://developer.hashicorp.com/terraform/tutorials/providers-plugin-framework) platform. _Terraform Plugin Framework specific guides are titled accordingly._
-
-Please see the [GitHub template repository documentation](https://help.github.com/en/github/creating-cloning-and-archiving-repositories/creating-a-repository-from-a-template) for how to create a new repository from this template on GitHub.
-
-Once you've written your provider, you'll want to [publish it on the Terraform Registry](https://developer.hashicorp.com/terraform/registry/providers/publishing) so that others can use it.
-
-## Requirements
+## Prerequisites
 
 - [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0
-- [Go](https://golang.org/doc/install) >= 1.24
+- [Go](https://golang.org/doc/install) >= 1.25
+- `make` (optional, for shortcuts in `GNUmakefile`)
+- `gcloud` (optional, for acceptance tests)
 
-## Building The Provider
+## Clone and build
 
-1. Clone the repository
-1. Enter the repository directory
-1. Build the provider using the Go `install` command:
-
-```shell
-go install
+```bash
+git clone <your-fork-or-repo-url>
+cd terraform-provider-datalineage
+go install .
 ```
 
-## Adding Dependencies
+`go install .` builds the provider binary and places it in your Go bin directory.
 
-This provider uses [Go modules](https://github.com/golang/go/wiki/Modules).
-Please see the Go documentation for the most up to date information about using Go modules.
+## Run the provider locally with Terraform (dev override)
 
-To add a new dependency `github.com/author/dependency` to your Terraform provider:
+This repository currently serves the provider address from `main.go` as:
 
-```shell
-go get github.com/author/dependency
-go mod tidy
+- `registry.terraform.io/LegendPawel-Marut/datalineage`
+
+To make Terraform use your local binary during development, configure a CLI `dev_overrides` entry.
+
+### 1) Find your Go bin path
+
+```bash
+go env GOPATH
 ```
 
-Then commit the changes to `go.mod` and `go.sum`.
+Expected binary path:
 
-## Using the provider
+- Linux/macOS: `<GOPATH>/bin/terraform-provider-datalineage`
+- Windows: `<GOPATH>\\bin\\terraform-provider-datalineage.exe`
 
-Fill this in for each provider
+### 2) Configure Terraform CLI config file
 
-## Developing the Provider
+- Linux/macOS: `~/.terraformrc`
+- Windows: `%APPDATA%\\terraform.rc`
 
-If you wish to work on the provider, you'll first need [Go](http://www.golang.org) installed on your machine (see [Requirements](#requirements) above).
+Add:
 
-To compile the provider, run `go install`. This will build the provider and put the provider binary in the `$GOPATH/bin` directory.
+```hcl
+provider_installation {
+  dev_overrides {
+	"registry.terraform.io/LegendPawel-Marut/datalineage" = "<GOPATH>/bin"
+  }
 
-To generate or update documentation, run `make generate`.
+  direct {}
+}
+```
 
-In order to run the full suite of Acceptance tests, run `make testacc`.
+Use native path separators for your platform.
 
-*Note:* Acceptance tests create real resources, and often cost money to run.
+### 3) Use the provider in Terraform config
 
-```shell
+```hcl
+terraform {
+  required_providers {
+	datalineage = {
+	  source = "registry.terraform.io/LegendPawel-Marut/datalineage"
+	}
+  }
+}
+
+provider "datalineage" {
+  access_token = var.gcp_access_token
+}
+
+resource "datalineage_config" "project_config" {
+  project = "{project-id}"
+
+  ingestion = {
+	rules = [{
+	  integration_selector = { integration = "DATAPROC" }
+	  lineage_enablement   = { enabled = true }
+	}]
+  }
+}
+
+data "datalineage_config" "project_config" {
+  project = "{project-id}"
+}
+```
+
+### 4) Run Terraform
+
+```bash
+terraform init
+terraform plan
+```
+
+When you change provider code, re-run `go install .` and run Terraform again.
+
+## Authentication
+
+Provider schema accepts:
+
+- `access_token` (or `DATALINEAGE_ACCESS_TOKEN`)
+- `credentials` (or `DATALINEAGE_CREDENTIALS`)
+
+Current implementation sends API requests using `access_token`.
+
+For local testing with `gcloud`:
+
+```bash
+gcloud auth application-default login
+gcloud auth print-access-token
+```
+
+## Developer commands
+
+Format:
+
+```bash
+make fmt
+```
+
+Unit tests:
+
+```bash
+make test
+```
+
+Acceptance tests:
+
+```bash
 make testacc
 ```
+
+Generate docs and headers:
+
+```bash
+make generate
+```
+
+If `make` is unavailable, run commands directly from `GNUmakefile`.
+
+## Docs and examples
+
+- Resource schema docs: `docs/resources/config.md`
+- Data source schema docs: `docs/data-sources/config.md`
+- Example Terraform configs: `examples/`
+
+## Repository layout
+
+- `internal/provider/`: provider, resource, and data source logic
+- `internal/client/`: Google Data Lineage API client
+- `docs/`: generated provider docs
+- `examples/`: sample Terraform configurations
+

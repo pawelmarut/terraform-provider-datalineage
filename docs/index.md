@@ -21,7 +21,7 @@ terraform {
 }
 
 provider "datalineage" {
-  access_token = "gcp_access_token"
+  access_token = var.access_token
 }
 ```
 

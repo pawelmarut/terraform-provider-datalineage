@@ -4,9 +4,9 @@
 package client
 
 type Config struct {
-	Name      string     `json:"name,omitempty"`
+	Name      string     `json:"name"`
 	Ingestion *Ingestion `json:"ingestion,omitempty"`
-	Etag      string     `json:"etag,omitempty"`
+	Etag      string     `json:"etag"`
 }
 
 type Ingestion struct {
@@ -19,9 +19,9 @@ type Rule struct {
 }
 
 type IntegrationSelector struct {
-	Integration string `json:"integration,omitempty"`
+	Integration string `json:"integration"`
 }
 
 type LineageEnablement struct {
-	Enabled bool `json:"enabled,omitempty"`
+	Enabled bool `json:"enabled"`
 }

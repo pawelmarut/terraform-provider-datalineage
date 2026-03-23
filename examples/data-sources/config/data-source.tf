@@ -7,11 +7,11 @@ terraform {
 }
 
 provider "datalineage" {
-  access_token = "gcp_access_token"
+  access_token = var.access_token
 }
 
 data "datalineage_config" "project" {
-  project = "gcp_project_id"
+  project = var.project_id
 }
 
 output "project_config" {

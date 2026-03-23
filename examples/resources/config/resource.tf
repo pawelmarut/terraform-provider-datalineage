@@ -7,15 +7,15 @@ terraform {
 }
 
 provider "datalineage" {
-  access_token = "gcp_access_token"
+  access_token = var.access_token
 }
 
 resource "datalineage_config" "project" {
-  project = "gcp_project_id"
+  project = var.project_id
   ingestion = {
     rules = [{
       integration_selector = { integration = "DATAPROC" }
-      lineage_enablement   = { enabled = true }
+      lineage_enablement   = { enabled = false }
     }]
   }
 }
